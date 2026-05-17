@@ -1,6 +1,5 @@
 import { Home, Wallet, Users, Megaphone, User } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { useState } from 'react';
 
 const NAV_ITEMS = [
   { id: 'beranda', name: 'Beranda', icon: Home },
@@ -10,9 +9,12 @@ const NAV_ITEMS = [
   { id: 'saya', name: 'Saya', icon: User },
 ];
 
-export default function BottomNav() {
-  const [active, setActive] = useState('beranda');
+interface BottomNavProps {
+  active: string;
+  onSelect: (id: string) => void;
+}
 
+export default function BottomNav({ active, onSelect }: BottomNavProps) {
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50">
       <div className="max-w-xl mx-auto px-4 pb-4">
@@ -24,7 +26,7 @@ export default function BottomNav() {
             return (
               <button
                 key={item.id}
-                onClick={() => setActive(item.id)}
+                onClick={() => onSelect(item.id)}
                 className="flex flex-col items-center gap-1.5 p-2 px-4 transition-all relative group"
               >
                 {isActive && (

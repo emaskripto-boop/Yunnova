@@ -3,6 +3,9 @@ export interface Game {
   name: string;
   image: string;
   category: 'hots' | 'slots' | 'casino' | 'sports' | 'others';
+  provider?: string;
+  rtp?: number;
+  description?: string;
 }
 
 export interface UserProfile {

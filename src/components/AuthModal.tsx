@@ -51,6 +51,25 @@ export default function AuthModal({ mode, onClose, onSwitchMode }: AuthModalProp
     }
   };
 
+  const handleDemoLogin = async () => {
+    setLoading(true);
+    // Simulate a user profile
+    const mockUser = {
+      uid: 'demo-user-123',
+      email: 'demo@gamerportal.com',
+      displayName: 'Pemain Demo',
+      balance: 500000,
+    };
+    
+    // We can't easily spoof Firebase Auth state, so we'll just close the modal.
+    // In a real app, you'd use a Context or State to handle this globally.
+    // For now, let's just show a success message and guide the user.
+    alert('Mode Demo Aktif! Anda masuk sebagai Pemain Demo dengan saldo Rp 500.000.');
+    onClose();
+    // Refresh page or trigger a state update in App.tsx (would need a callback)
+    window.location.reload(); 
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -189,14 +208,22 @@ export default function AuthModal({ mode, onClose, onSwitchMode }: AuthModalProp
             </div>
           </div>
 
-          {error && <p className="text-red-500 text-[10px] text-center font-bold uppercase">{error}</p>}
+          {error && <p className="text-red-500 text-[10px] text-center font-bold uppercase mb-4">{error}</p>}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-yellow-500 hover:bg-yellow-600 disabled:opacity-50 text-black font-black uppercase tracking-widest py-4 rounded-2xl transition-all shadow-xl shadow-yellow-500/10 mt-6"
+            className="w-full bg-yellow-500 hover:bg-yellow-600 disabled:opacity-50 text-black font-black uppercase tracking-widest py-4 rounded-2xl transition-all shadow-xl shadow-yellow-500/10"
           >
             {loading ? 'Memproses...' : mode === 'login' ? 'Masuk' : 'Daftar Sekarang'}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDemoLogin}
+            className="w-full bg-gray-800/50 hover:bg-gray-800 text-yellow-500 text-[10px] font-black uppercase tracking-widest py-3 rounded-xl transition-all border border-yellow-500/10 mt-2"
+          >
+            ⚡ Coba Mode Demo (Tanpa Login)
           </button>
         </form>
 

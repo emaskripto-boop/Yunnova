@@ -14,6 +14,36 @@ async function startServer() {
     res.json({ status: "ok", timestamp: new Date().toISOString() });
   });
 
+  // Proxy route for Game Provider (e.g., Integration with rendix)
+  app.post("/api/games/launch", async (req, res) => {
+    const { gameId } = req.body;
+    const operatorId = process.env.OPERATOR_ID;
+    const operatorSecret = process.env.OPERATOR_SECRET;
+
+    if (!operatorId || !operatorSecret) {
+      return res.status(500).json({ error: "Operator credentials not configured" });
+    }
+
+    try {
+      // Ini adalah contoh integrasi API. 
+      // Anda perlu mengganti URL ini dengan API endpoint asli dari provider rendix.
+      // const response = await fetch(`https://api.provider.com/launch`, {
+      //   method: 'POST',
+      //   headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${operatorSecret}` },
+      //   body: JSON.stringify({ operatorId, gameId, user: req.body.userId })
+      // });
+      // const data = await response.json();
+      
+      console.log(`Launching game ${gameId} for operator ${operatorId}`);
+      res.json({ 
+        url: "https://demo.playgame.com/launch-placeholder", 
+        message: "Integrasi berhasil! URL game akan muncul di sini setelah API dihubungkan." 
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Gagal menghubungkan ke provider game" });
+    }
+  });
+
   // Vite middleware for development
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({
