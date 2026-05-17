@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Master Catch-all: Deny all by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // 2. Validation Blueprints
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'balance']) &&
+             data.keys().size() <= 6 && // uid, email, balance, displayName, createdAt, updatedAt
+             data.uid is string && data.uid == request.auth.uid &&
+             data.email is string && data.email.size() <= 256 &&
+             data.balance is number && data.balance >= 0 &&
+             (data.get('displayName', '') is string && data.get('displayName', '').size() <= 100);
+    }
+
+    function isValidGame(data) {
+      return data.keys().hasAll(['name', 'image', 'category']) &&
+             data.name is string && data.name.size() <= 100 &&
+             data.image is string && data.image.size() <= 500 &&
+             data.category in ['hots', 'slots', 'casino', 'sports', 'others'];
+    }
+
+    // 3. Match Blocks
+    match /games/{gameId} {
+      // Publicly readable for the portal showcase
+      allow get, list: if true;
+      // Writing is restricted (system-generated content)
+      allow write: if false; 
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      // List denied to prevent user scraping
+      allow list: if false;
+      
+      allow create: if isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.balance == 0;
+      
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) && (
+        // Prevent users from adding themselves balance
+        request.resource.data.balance == resource.data.balance &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+      );
+    }
+  }
+}

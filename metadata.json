@@ -1,0 +1,8 @@
+{
+  "name": "GamerPortal Indonesian",
+  "description": "A premium game portal with a dark mode Indonesian mobile-first design, featuring game categories, login system, and real-time game grids.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

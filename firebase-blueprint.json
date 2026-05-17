@@ -1,0 +1,38 @@
+{
+  "entities": {
+    "Game": {
+      "title": "Game",
+      "description": "Metadata for a single game in the portal",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "image": { "type": "string" },
+        "category": { "type": "string", "enum": ["hots", "slots", "casino", "sports", "others"] }
+      },
+      "required": ["name", "image", "category"]
+    },
+    "User": {
+      "title": "User",
+      "description": "User profile and data",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "balance": { "type": "number" }
+      },
+      "required": ["uid", "email"]
+    }
+  },
+  "firestore": {
+    "games": {
+      "schema": "Game",
+      "description": "Collection of available games"
+    },
+    "users": {
+      "schema": "User",
+      "description": "Collection of user profiles"
+    }
+  }
+}
